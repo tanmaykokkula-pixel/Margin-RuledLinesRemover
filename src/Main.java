@@ -41,6 +41,30 @@ public class Main {
                 rgbArray[x][y] = img.getRGB(x, y);
             }
         }
+//======================================================================================================================
+        long rSum = 0;
+        long gSum = 0;
+        long bSum = 0;
+        long pTotal = (long) width * height;
+        for (int x = 0; x < rgbArray.length; x++) {
+            for (int y = 0; y < rgbArray[x].length; y++) {
+                int r = (rgbArray[x][y] >> 16) & 0xFF;
+                int g = (rgbArray[x][y] >> 8) & 0xFF;
+                int b = rgbArray[x][y] & 0xFF;
+                boolean blueCheck = b > r + 15 && b > g + 5;
+                boolean redCheck = r > g + 15 && r > b + 15;
+
+                if (!blueCheck && !redCheck) {
+                    rSum += r;
+                    gSum += g;
+                    bSum += b;
+                }
+            }
+        }
+        int rAvg = (int) (rSum/ pTotal);
+        int gAvg = (int) (gSum/ pTotal);
+        int bAvg = (int) (bSum/ pTotal);
+        int paper = 0xFF000000 | (rAvg << 16) | (gAvg << 8) | bAvg;
 
         for (int x = 0; x < rgbArray.length; x++) {
             for (int y = 0; y < rgbArray[x].length; y++) {
@@ -50,7 +74,7 @@ public class Main {
                 boolean blueCheck = b > r + 15 && b > g + 5;
                 boolean redCheck = r > g + 15 && r > b + 15;
                 if ( blueCheck || redCheck) {
-                    rgbArray[x][y] = 0xFFFFFFFF;
+                    rgbArray[x][y] = paper;
                 }
 
             }
@@ -71,4 +95,11 @@ public class Main {
         }
 
     }
+
+//    public static boolean blueCheck () { will refine the blue and red checks
+//
+//    }
+//    public static boolean redCheck() {
+//
+//    }
 }
