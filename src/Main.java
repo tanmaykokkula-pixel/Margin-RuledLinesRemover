@@ -127,6 +127,15 @@ public class Main {
                 }
             }
         }
+
+        int markerLevel = 4000;
+        for (int x = 0; x < rgbArray.length; x++) {
+            for (int y = 0; y < rgbArray[x].length; y++) {
+                if (brightLevel(rgbArray, x, y) < markerLevel) {
+                    camoArray[x][y] = rgbArray[x][y];
+                }
+            }
+        }
         //OUTPUT
 //======================================================================================================================
         BufferedImage output = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
@@ -165,7 +174,6 @@ public class Main {
                 thinness = true;
             }
         }
-
         return thinness;
     }
     public static boolean redCheck(int[][] rgbArray, int x, int y) {
