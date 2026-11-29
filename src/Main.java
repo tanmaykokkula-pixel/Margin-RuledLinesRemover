@@ -50,7 +50,7 @@ public class Main {
             for (int y = 0; y < rgbArray[x].length; y++) {
                 camoArray[x][y] = rgbArray[x][y];
 
-                boolean hit = false;
+                boolean hit = false; //this is to check if the pixels below the current pixel gets flagged by blueCheck to get rid of the outline of the rule line
                 int dSave = 0;
                 for (int dist = 0; dist <= halo; dist++) {
                     if (y + dist < rgbArray[x].length && blueCheck(rgbArray, x, y + dist)) {
@@ -60,7 +60,7 @@ public class Main {
                     }
                 }
 
-                boolean hit2 = false;
+                boolean hit2 = false; //to check if the pixel above the current pixel got flagged by the rest of the outline
                 int dSave2 = 0;
                 for (int dist = 1; dist <= haloBottom; dist++) {
                     if (y - dist >= 0 && blueCheck(rgbArray, x, y - dist)) {
@@ -95,7 +95,7 @@ public class Main {
                 boolean hit2 = false;
                 int dSave2 = 0;
 
-                for (int d = 0; d <= haloRed; d++) {
+                for (int d = 0; d <= haloRed; d++) { //same thing but for the red margin line
                     if (x + d < rgbArray.length && redCheck(rgbArray, x + d, y)) {
                         hit = true;
                         dSave = d;
@@ -128,7 +128,7 @@ public class Main {
             }
         }
 
-        int markerLevel = 4000;
+        int markerLevel = 4000;                                 //to make sure that the actual drawing doesn't get removed
         for (int x = 0; x < rgbArray.length; x++) {
             for (int y = 0; y < rgbArray[x].length; y++) {
                 if (brightLevel(rgbArray, x, y) < markerLevel) {
@@ -162,7 +162,7 @@ public class Main {
         return  (int) (0.299 * (r*r) + 0.587 * (g*g) + 0.114 * (b*b));
     }
 
-    public static boolean blueCheck (int[][] rgbArray, int x, int y) {
+    public static boolean blueCheck (int[][] rgbArray, int x, int y) { //hard to measure varying color with shades, so instead it measures if its darker than the surrounding paper
         int line = 17;
         int difference = 12;
         int darkness = brightLevel(rgbArray, x, y);
