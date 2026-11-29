@@ -86,7 +86,47 @@ public class Main {
                 }
             }
         }
+        int haloRed = 5; //vs Blue
+        int haloRedLeft = 3;
+        for (int x = 0; x < rgbArray.length; x++) {
+            for (int y = 0; y < rgbArray[x].length; y++) {
+                boolean hit = false;
+                int dSave = 0;
+                boolean hit2 = false;
+                int dSave2 = 0;
 
+                for (int d = 0; d <= haloRed; d++) {
+                    if (x + d < rgbArray.length && redCheck(rgbArray, x + d, y)) {
+                        hit = true;
+                        dSave = d;
+                        break;
+                    }
+                }
+
+                for (int d = 1; d <= haloRedLeft; d++) {
+                    if (x - d >= 0 && redCheck(rgbArray, x - d, y)) {
+                        hit2 = true;
+                        dSave2 = -d;
+                        break;
+                    }
+                }
+
+                if (hit || hit2) {
+                    int start;
+                    if (hit) {
+                        start = x + dSave;
+                    } else {
+                        start = x + dSave2;
+                    }
+
+                    int left = start;
+                    while (left > 0 && redCheck(rgbArray, left, y)) {
+                        left--;
+                    }
+                    camoArray[x][y] = camoArray[Math.max(left - 20, 0)][y];
+                }
+            }
+        }
         //OUTPUT
 //======================================================================================================================
         BufferedImage output = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
@@ -128,7 +168,19 @@ public class Main {
 
         return thinness;
     }
-//    public static boolean redCheck() {
-//
-//    }
+    public static boolean redCheck(int[][] rgbArray, int x, int y) {
+        int line = 17;
+        int difference = 12;
+        int darkness = brightLevel(rgbArray, x, y);
+
+        boolean thinness = false;
+        if (x - line >= 0 && x + line < rgbArray.length) {
+            if (darkness + difference < brightLevel(rgbArray, x - line, y)
+                    && darkness + difference < brightLevel(rgbArray, x + line, y)) {
+                thinness = true;
+            }
+        }
+
+        return thinness;
+    }
 }
