@@ -4,7 +4,7 @@ import java.io.File;
 import java.io.IOException;
 
 public class Main {
-    public static void main(String[] args) {
+    static void main(String[] args) {
         //Takes in user input for the name of the file and can correctly return width and height ========================================
         int width = 0;
         int height = 0;
@@ -15,7 +15,7 @@ public class Main {
 
         picPath = IO.readln("Enter the path of the image you want to edit:\n").replace("\"", "");
         while (picPath.length() == 0) {
-            picPath = IO.readln("ERROR! - PLEASE ENTER A PATH\nEnter the path of the image you want to edit:\n").replace("\"", "");;
+            picPath = IO.readln("ERROR! - PLEASE ENTER A PATH\nEnter the path of the image you want to edit:\n").replace("\"", "");
         }
 
         try {
@@ -42,40 +42,22 @@ public class Main {
 
         //IMAGE PROCESSESING
 //======================================================================================================================
-        long rSum = 0;
-        long gSum = 0;
-        long bSum = 0;
-        long pTotal = (long) width * height;
+        int[][] camoArray = new int[rgbArray.length][rgbArray[0].length];
 
         for (int x = 0; x < rgbArray.length; x++) {
             for (int y = 0; y < rgbArray[x].length; y++) {
                 int r = (rgbArray[x][y] >> 16) & 0xFF;
                 int g = (rgbArray[x][y] >> 8) & 0xFF;
                 int b = rgbArray[x][y] & 0xFF;
-
+                camoArray[x][y] = rgbArray[x][y];
                 boolean redCheck = r > g + 15 && r > b + 15;
 
-                if (!blueCheck(rgbArray, x, y, r, g, b) && !redCheck) {
-                    rSum += r;
-                    gSum += g;
-                    bSum += b;
-                }
-            }
-        }
-        int rAvg = (int) (rSum/ pTotal);
-        int gAvg = (int) (gSum/ pTotal);
-        int bAvg = (int) (bSum/ pTotal);
-        int paper = 0xFF000000 | (rAvg << 16) | (gAvg << 8) | bAvg;
-
-        for (int x = 0; x < rgbArray.length; x++) {
-            for (int y = 0; y < rgbArray[x].length; y++) {
-                int r = (rgbArray[x][y] >> 16) & 0xFF;
-                int g = (rgbArray[x][y] >> 8) & 0xFF;
-                int b = rgbArray[x][y] & 0xFF;
-                boolean blueCheck = b > r + 15 && b > g + 5;
-                boolean redCheck = r > g + 15 && r > b + 15;
-                if (blueCheck(rgbArray, x, y, r, g, b) || redCheck) {
-                    rgbArray[x][y] = paper;
+                if (blueCheck(rgbArray, x, y)) {
+                    int up = y;
+                    while (up > 0 && blueCheck(rgbArray, x, up)) {
+                        up--;
+                    }
+                    camoArray[x][y] = 0xFFFFFF;
                 }
 
             }
@@ -86,7 +68,7 @@ public class Main {
         BufferedImage output = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
         for (int x = 0; x < rgbArray.length; x++) {
             for (int y = 0; y < rgbArray[x].length; y++) {
-                output.setRGB(x, y, rgbArray[x][y]);
+                output.setRGB(x, y, camoArray[x][y]);
             }
         }
         try {
@@ -107,10 +89,10 @@ public class Main {
         return (r + g + b) / 3;
     }
 
-    public static boolean blueCheck (int[][] rgbArray, int x, int y, int r, int g, int b) {
+    public static boolean blueCheck (int[][] rgbArray, int x, int y) {
         int line = 17;
-        int difference = 15;
-        int darkness = (r + g + b) / 3;
+        int difference = 12;
+        int darkness = darkLevel(rgbArray, x, y);
 
         boolean thinness = false;
         if (y - line >= 0 && y + line < rgbArray[x].length) {
