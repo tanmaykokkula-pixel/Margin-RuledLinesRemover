@@ -43,25 +43,47 @@ public class Main {
         //IMAGE PROCESSESING
 //======================================================================================================================
         int[][] camoArray = new int[rgbArray.length][rgbArray[0].length];
+        int halo = 5; //Guardians
+        int haloBottom = 15;
 
         for (int x = 0; x < rgbArray.length; x++) {
             for (int y = 0; y < rgbArray[x].length; y++) {
-                int r = (rgbArray[x][y] >> 16) & 0xFF;
-                int g = (rgbArray[x][y] >> 8) & 0xFF;
-                int b = rgbArray[x][y] & 0xFF;
                 camoArray[x][y] = rgbArray[x][y];
-                boolean redCheck = r > g + 15 && r > b + 15;
 
-                if (blueCheck(rgbArray, x, y)) {
-                    int up = y;
+                boolean hit = false;
+                int dSave = 0;
+                for (int dist = 0; dist <= halo; dist++) {
+                    if (y + dist < rgbArray[x].length && blueCheck(rgbArray, x, y + dist)) {
+                        hit = true;
+                        dSave = dist;
+                        break;
+                    }
+                }
+
+                boolean hit2 = false;
+                int dSave2 = 0;
+                for (int dist = 1; dist <= haloBottom; dist++) {
+                    if (y - dist >= 0 && blueCheck(rgbArray, x, y - dist)) {
+                        hit2 = true;
+                        dSave2 = -dist;
+                        break;
+                    }
+                }
+
+                if (hit || hit2) {
+                    int start;
+                    if (hit) {
+                        start = y + dSave;
+                    } else {
+                        start = y + dSave2;
+                    }
+
+                    int up = start;
                     while (up > 0 && blueCheck(rgbArray, x, up)) {
                         up--;
                     }
-
-
-                    camoArray[x][y] = rgbArray[x][Math.min(up + 25, rgbArray[x].length - 1)];
+                    camoArray[x][y] = rgbArray[x][Math.max(up - 20, 0)];
                 }
-
             }
         }
 
@@ -82,7 +104,7 @@ public class Main {
         }
 
     }
-//======================================================================================================================
+    //======================================================================================================================
     public static int brightLevel(int[][] rgbArray, int x, int y) {
         int rgb = rgbArray[x][y];
         int r = (rgb >> 16) & 0xFF;
@@ -99,7 +121,7 @@ public class Main {
         boolean thinness = false;
         if (y - line >= 0 && y + line < rgbArray[x].length) {
             if (darkness + difference < brightLevel(rgbArray, x, y - line)
-            && darkness + difference < brightLevel(rgbArray, x, y + line)) {
+                    && darkness + difference < brightLevel(rgbArray, x, y + line)) {
                 thinness = true;
             }
         }
