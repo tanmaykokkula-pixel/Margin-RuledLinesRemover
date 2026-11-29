@@ -19,19 +19,16 @@ The MVP should have the ability to intake an image file, turn each pixel into a 
 -
 ## Setup
 
-Step-by-step: how does someone who just cloned your repo get it
-running?
-
-EDIT THIS!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+Clone this repo onto your system and run the file titled Main.java
 
 ## Usage
 
-How to actually run the thing, with examples.
-EDIT THIS!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+https://youtu.be/nFaPjYzlzlE
+Video tutorial ^
 
 ## Roadmap
 
-I also hope to find a way to include other paper formats like graphing paper or isographic paper as they will surely bring their own difficulties with differing line colors and thicknesses. I also plan on being able to change the background color entirely as necessary.
+I plan on being able to change the background color entirely as necessary.
 
 ## Author
 Tanmay Kokkula, https://github.com/tanmaykokkula-pixel
