@@ -57,7 +57,9 @@ public class Main {
                     while (up > 0 && blueCheck(rgbArray, x, up)) {
                         up--;
                     }
-                    camoArray[x][y] = 0xFFFFFF;
+
+
+                    camoArray[x][y] = rgbArray[x][Math.min(up + 25, rgbArray[x].length - 1)];
                 }
 
             }
@@ -81,23 +83,23 @@ public class Main {
 
     }
 //======================================================================================================================
-    public static int darkLevel(int[][] rgbArray, int x, int y) {
+    public static int brightLevel(int[][] rgbArray, int x, int y) {
         int rgb = rgbArray[x][y];
         int r = (rgb >> 16) & 0xFF;
         int g = (rgb >> 8) & 0xFF;
         int b = rgb & 0xFF;
-        return (r + g + b) / 3;
+        return  (int) (0.299 * (r*r) + 0.587 * (g*g) + 0.114 * (b*b));
     }
 
     public static boolean blueCheck (int[][] rgbArray, int x, int y) {
         int line = 17;
         int difference = 12;
-        int darkness = darkLevel(rgbArray, x, y);
+        int darkness = brightLevel(rgbArray, x, y);
 
         boolean thinness = false;
         if (y - line >= 0 && y + line < rgbArray[x].length) {
-            if (darkness + difference < darkLevel(rgbArray, x, y - line)
-            && darkness + difference < darkLevel(rgbArray, x, y + line)) {
+            if (darkness + difference < brightLevel(rgbArray, x, y - line)
+            && darkness + difference < brightLevel(rgbArray, x, y + line)) {
                 thinness = true;
             }
         }
