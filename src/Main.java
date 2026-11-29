@@ -2,8 +2,6 @@ import  javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
-import java.util.Scanner;
-import java.awt.Color;
 
 public class Main {
     public static void main(String[] args) {
@@ -41,20 +39,23 @@ public class Main {
                 rgbArray[x][y] = img.getRGB(x, y);
             }
         }
+
+        //IMAGE PROCESSESING
 //======================================================================================================================
         long rSum = 0;
         long gSum = 0;
         long bSum = 0;
         long pTotal = (long) width * height;
+
         for (int x = 0; x < rgbArray.length; x++) {
             for (int y = 0; y < rgbArray[x].length; y++) {
                 int r = (rgbArray[x][y] >> 16) & 0xFF;
                 int g = (rgbArray[x][y] >> 8) & 0xFF;
                 int b = rgbArray[x][y] & 0xFF;
-                boolean blueCheck = b > r + 15 && b > g + 5;
+
                 boolean redCheck = r > g + 15 && r > b + 15;
 
-                if (!blueCheck && !redCheck) {
+                if (!blueCheck(rgbArray, x, y, r, g, b) && !redCheck) {
                     rSum += r;
                     gSum += g;
                     bSum += b;
@@ -73,13 +74,15 @@ public class Main {
                 int b = rgbArray[x][y] & 0xFF;
                 boolean blueCheck = b > r + 15 && b > g + 5;
                 boolean redCheck = r > g + 15 && r > b + 15;
-                if ( blueCheck || redCheck) {
+                if (blueCheck(rgbArray, x, y, r, g, b) || redCheck) {
                     rgbArray[x][y] = paper;
                 }
 
             }
         }
 
+        //OUTPUT
+//======================================================================================================================
         BufferedImage output = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
         for (int x = 0; x < rgbArray.length; x++) {
             for (int y = 0; y < rgbArray[x].length; y++) {
@@ -95,10 +98,30 @@ public class Main {
         }
 
     }
+//======================================================================================================================
+    public static int darkLevel(int[][] rgbArray, int x, int y) {
+        int rgb = rgbArray[x][y];
+        int r = (rgb >> 16) & 0xFF;
+        int g = (rgb >> 8) & 0xFF;
+        int b = rgb & 0xFF;
+        return (r + g + b) / 3;
+    }
 
-//    public static boolean blueCheck () { will refine the blue and red checks
-//
-//    }
+    public static boolean blueCheck (int[][] rgbArray, int x, int y, int r, int g, int b) {
+        int line = 17;
+        int difference = 15;
+        int darkness = (r + g + b) / 3;
+
+        boolean thinness = false;
+        if (y - line >= 0 && y + line < rgbArray[x].length) {
+            if (darkness + difference < darkLevel(rgbArray, x, y - line)
+            && darkness + difference < darkLevel(rgbArray, x, y + line)) {
+                thinness = true;
+            }
+        }
+
+        return thinness;
+    }
 //    public static boolean redCheck() {
 //
 //    }
